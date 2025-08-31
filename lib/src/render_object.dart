@@ -443,8 +443,23 @@ class RenderSuperSliverList extends RenderSliverMultiBoxAdaptor
     return estimateExtent(index, constraints.crossAxisExtent);
   }
 
+  double _pendingCorrection = 0.0;
+
+  /// Call this after you prepend items to tell the sliver
+  /// how much vertical extent was inserted above the viewport.
+  void correctScrollOffset(double extent) {
+    if (extent == 0) return;
+    _pendingCorrection += extent;
+    markNeedsLayout();
+  }
+
   @override
   void performLayout() {
+    if (_pendingCorrection != 0.0) {
+      geometry = SliverGeometry(scrollOffsetCorrection: _pendingCorrection);
+      _pendingCorrection = 0.0;
+      return;
+    }
     _extentManager.performLayout(_performLayoutInner);
   }
 
